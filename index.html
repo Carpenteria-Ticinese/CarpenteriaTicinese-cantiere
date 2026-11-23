@@ -12528,7 +12528,11 @@ async function renderConfermaOre(){
       card.innerHTML=_v12CardConferma(g);
       el.appendChild(card.firstElementChild);
     });
-  }catch(e){el.innerHTML='<div class="empty" style="color:var(--red)">Errore: '+escHtml(e.message)+'</div>';}
+  }catch(e){
+    // lettura non riuscita: la data non conta come «mostrata», cosi' riscrivendo la stessa data si riprova (come nella v28)
+    if(_v281ConfermaData===data)_v281ConfermaData=null;
+    el.innerHTML='<div class="empty" style="color:var(--red)">Errore: '+escHtml(e.message)+'</div>';
+  }
 }
 
 // ══ v12 (2.11.2026): le ore si confermano COME VENGONO DAGLI ORARI ══
