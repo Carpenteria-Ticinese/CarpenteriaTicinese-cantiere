@@ -6,22 +6,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#e8710a">
-<link rel="manifest" href="manifest.json?v=28">
-<link rel="apple-touch-icon" href="icone/icona-180.png?v=28">
-<link rel="icon" type="image/png" sizes="32x32" href="icone/icona-32.png?v=28">
+<link rel="manifest" href="manifest.json?v=28.1">
+<link rel="apple-touch-icon" href="icone/icona-180.png?v=28.1">
+<link rel="icon" type="image/png" sizes="32x32" href="icone/icona-32.png?v=28.1">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cantieri">
 <title>Cantieri · Carpenteria Ticinese</title>
-<script src="lib/sentry-7.99.0.bundle.min.js?v=28"></script>
+<script src="lib/sentry-7.99.0.bundle.min.js?v=28.1"></script>
 <script>if(typeof Sentry!=='undefined')Sentry.init({dsn:'https://examplePublicKey@o0.ingest.sentry.io/0',tracesSampleRate:0.1});</script>
 <!-- Leaflet — mappa cantieri (P26) -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="lib/supabase-js-2.118.0.js?v=28"></script>
-<script src="lib/xlsx-0.18.5.full.min.js?v=28"></script>
-<script src="lib/qrcode-1.0.0.min.js?v=28"></script>
-<script src="lib/chart-4.4.0.umd.min.js?v=28"></script>
-<script src="lib/spartizione-formule.js?v=28"></script>
-<script src="lib/spartizione-scheda.js?v=28"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="lib/supabase-js-2.118.0.js?v=28.1"></script>
+<script src="lib/xlsx-0.18.5.full.min.js?v=28.1"></script>
+<script src="lib/qrcode-1.0.0.min.js?v=28.1"></script>
+<script src="lib/chart-4.4.0.umd.min.js?v=28.1"></script>
+<script src="lib/spartizione-formule.js?v=28.1"></script>
+<script src="lib/spartizione-scheda.js?v=28.1"></script>
 <!-- P3: le librerie in lib/ sono copie esatte (stessa versione) di quelle che prima arrivavano da internet. Leaflet resta da internet (carica 5 immagini). -->
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bricolage+Grotesque:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1358,7 +1358,7 @@ table.spz-tab tbody tr{cursor:pointer}
     <div id="conferma-giorni"></div>
     <div id="conferma-ore-giorno" style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
       <label class="fl" style="margin:0;white-space:nowrap">Data:</label>
-      <input type="date" id="conferma-ore-data" class="fi" style="flex:1" onchange="renderConfermaOre()">
+      <input type="date" id="conferma-ore-data" class="fi" style="flex:1" onchange="_v281DataConfermaCambiata(this)">
     </div>
     <div id="conferma-voci-nuove"></div>
     <div id="conferma-ore-content">
@@ -2212,7 +2212,7 @@ table.spz-tab tbody tr{cursor:pointer}
 
 <script>
 // Versione visibile (login e barra in alto): aumentarla a ogni passaggio
-const APP_VERSIONE='28';
+const APP_VERSIONE='28.1';
 try{
   document.getElementById('login-versione').textContent='versione '+APP_VERSIONE;
   document.getElementById('top-versione').textContent='v'+APP_VERSIONE;
@@ -12484,6 +12484,14 @@ async function aggiornaBadgeMioGiorno(){
   }catch(e){}
 }
 
+// v28.1 (23.11, prova sul telefono): su iPhone (WebKit) il campo data manda di nuovo «change» quando perde il fuoco,
+// cioe' al primo tocco su «✅ Conferma». La pagina si ridisegnava e quel tocco andava perso (ore NON confermate).
+// Ora si ridisegna solo se la data e' davvero cambiata. (Stessa correzione della v29: _v29DataConfermaCambiata.)
+let _v281ConfermaData=null;
+function _v281DataConfermaCambiata(inp){
+  if(inp&&inp.value&&inp.value===_v281ConfermaData)return;
+  renderConfermaOre();
+}
 async function renderConfermaOre(){
   const el=document.getElementById('conferma-ore-content');
   if(!el)return;
@@ -12493,6 +12501,7 @@ async function renderConfermaOre(){
   el.innerHTML='<div class="empty"><div class="spin" style="margin:0 auto"></div></div>';
   const dataInput=document.getElementById('conferma-ore-data');
   const data=dataInput?.value||nowZurich().date;
+  _v281ConfermaData=data;
   try{
     // P4: le giornate registrate quel giorno (il Piano non si compila ogni giorno:
     // l'assegnazione resta valida finche' non ne arriva una nuova).
@@ -13677,6 +13686,6 @@ async function renderEccezioniOre(){
   window.addEventListener('resize',_v26Misura);
 })();
 </script>
-<script src="aggiorna.js?v=28" data-versione="28"></script>
+<script src="aggiorna.js?v=28.1" data-versione="28.1"></script>
 </body>
 </html>
