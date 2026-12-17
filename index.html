@@ -9575,7 +9575,7 @@ function populateSpeseSel(){
   const opts='<option value="">Tutti i cantieri</option>'+_cantVisibiliComePrima().map(c=>`<option value="${c.id}">${escHtml(_cantEtichetta(c))}</option>`).join('');
   document.getElementById('sp-cantiere').innerHTML=opts;
   document.getElementById('sp-cant-sel').innerHTML=_p3OpzioniDestinazione(); // P3
-  document.getElementById('sp-op-sel').innerHTML='<option value="">— Seleziona —</option>'+OPERAI.map(o=>`<option value="${o.id}">${escHtml(o.nome)} ${escHtml(o.cognome)}</option>`).join('');
+  {const et=_opEtichette(OPERAI);document.getElementById('sp-op-sel').innerHTML='<option value="">— Seleziona —</option>'+OPERAI.map(o=>`<option value="${o.id}">${escHtml(et[o.id]||_opNome(o))}</option>`).join('');} // v28.2.2: stesso nome = ruolo fra parentesi
   document.getElementById('reg-cant-sel').innerHTML=_cantVisibili().filter(_cantCommessaInCorso).map(c=>`<option value="${c.id}">${escHtml(_cantEtichetta(c))}</option>`).join('');
   document.getElementById('reg-op-sel').innerHTML='<option value="">— Seleziona —</option>'+OPERAI.map(o=>`<option value="${o.id}">${escHtml(o.nome)} ${escHtml(o.cognome)}</option>`).join('');
   document.getElementById('ass-op-sel').innerHTML=OPERAI.map(o=>`<option value="${o.id}">${escHtml(o.nome)} ${escHtml(o.cognome)}</option>`).join('');
@@ -9719,7 +9719,7 @@ async function visualizzaRegia(id){
 }
 
 function openModalSpesa(id){
-  _spPagDaVoluto=null; // 17.12: in modifica «Pagato da» resta quello salvato
+  _spPagDaVoluto=null;_spPagDaVuoto=false; // 17.12: in modifica «Pagato da» resta quello salvato
   editSpId=id;spFotoFile=null;_p3FotoEsistente=false;_selTogliTenuti(document.getElementById('sp-cant-sel'));_selTogliTenuti(document.getElementById('sp-op-sel')); // P2 + v16
  
   document.getElementById('sp-foto-prv').innerHTML='';
@@ -9739,8 +9739,10 @@ function openModalSpesa(id){
     document.getElementById('sp-tipo-doc').value='Scontrino';
   }else{
     _p3Filtra(sb.from('spese').select('*').eq('id',id)).maybeSingle().then(async({data:s})=>{
+      if(editSpId!==id)return; // v28.2.2: nel frattempo si e' aperta un'altra spesa (o una nuova): questa risposta non vale piu'
       if(!s)return;
       await _p7dAttacca([s]); // P7d
+      if(editSpId!==id)return;
       document.getElementById('mod-spesa-t').textContent=t('modal_modifica_spesa');
       _p3ImpostaDestinazione(s); // P3: anche cantieri non piu' nella scelta restano com'erano
       document.getElementById('sp-documento').value=s.documento||'';p3DocumentoCambiato();
@@ -9798,7 +9800,7 @@ async function salvaSpesa(){
   const btn=document.getElementById('btn-salva-sp');btn.textContent='⏳...';btn.disabled=true;
   try{
     const statoPag=document.getElementById('sp-stato-pag').value;
-    const _pagDa=document.getElementById('sp-pagato-da')?.value||USER.id;const payload={cantiere_id:cantId,destinazione:destInterna||'cantiere',documento,operaio_id:document.getElementById('sp-op-sel').value||null,data,tipo_doc:document.getElementById('sp-tipo-doc').value,tipo_spesa:document.getElementById('sp-tipo-spesa').value,descrizione:desc||document.getElementById('sp-tipo-spesa').value||'Spesa',importo:parseFloat(document.getElementById('sp-importo').value)||null,valuta:document.getElementById('sp-valuta').value,stato_pag:statoPag,metodo_pag:statoPag==='Pagato'?document.getElementById('sp-metodo').value:null,note:document.getElementById('sp-note').value.trim()||null,pagato_da:_pagDa||USER.id};
+    /* v28.2.2: in modifica un «Pagato da» vuoto resta vuoto */const _pagDa=document.getElementById('sp-pagato-da')?.value||((editSpId&&_spPagDaVuoto)?null:USER.id);const payload={cantiere_id:cantId,destinazione:destInterna||'cantiere',documento,operaio_id:document.getElementById('sp-op-sel').value||null,data,tipo_doc:document.getElementById('sp-tipo-doc').value,tipo_spesa:document.getElementById('sp-tipo-spesa').value,descrizione:desc||document.getElementById('sp-tipo-spesa').value||'Spesa',importo:parseFloat(document.getElementById('sp-importo').value)||null,valuta:document.getElementById('sp-valuta').value,stato_pag:statoPag,metodo_pag:statoPag==='Pagato'?document.getElementById('sp-metodo').value:null,note:document.getElementById('sp-note').value.trim()||null,pagato_da:_pagDa};
     let spId=editSpId;
     if(editSpId){
       // P3: in modifica "chi l'ha inserita" resta quello di prima (created_by non si tocca)
@@ -11627,8 +11629,13 @@ function _persDoppioni(lista){
   const g={};(lista||[]).forEach(o=>{const k=_persChiave(o);if(!k)return;(g[k]=g[k]||[]).push(o);});
   return Object.values(g).filter(x=>x.length>1);
 }
-// v28.2.3: entrando in Personale si parte sempre da "tutti": una ricerca rimasta scritta
+// v28.2.2: entrando in Personale si parte sempre da "tutti": una ricerca rimasta scritta
 // (o rimessa dal browser) nascondeva i colleghi e sembrava che mancassero.
+// v28.2.2: «Va bene così, sono due persone» si ricorda su questo apparecchio, per utente e per coppia di schede (solo gli id).
+function _persCoppia(gr){return gr.map(o=>o.id).sort().join('|');}
+function _persDiversiChiave(){return 'ct_pers_diversi_'+(USER?.id||'');}
+function _persDiversiLeggi(){try{const x=JSON.parse(localStorage.getItem(_persDiversiChiave())||'[]');return Array.isArray(x)?x:[];}catch(e){return [];}}
+function _persDiversiSalva(k){try{const x=_persDiversiLeggi();if(!x.includes(k))x.push(k);localStorage.setItem(_persDiversiChiave(),JSON.stringify(x));}catch(e){}}
 function _persAzzeraFiltri(){
   ['pers-ricerca','pers-filtro-ruolo','pers-filtro-agenzia'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
 }
@@ -11647,10 +11654,21 @@ function _persAvvisi(el,oggi,mostrate,filtro){
     w.appendChild(tx);w.appendChild(b);el.appendChild(w);
   }
   if(_v17VedeSchede()){
+    const diversi=_persDiversiLeggi();
     _persDoppioni(attivi).forEach(gr=>{
-      const w=document.createElement('div');w.className='warn on pers-doppione';w.style.marginBottom='10px';
-      w.textContent='⚠️ Forse la stessa persona due volte: '+gr.map(o=>'«'+_opNome(o)+'»').join(' e ')+'. Le schede vanno unite in una sola, con ore e spese: chiedilo al Direttore.';
-      el.appendChild(w);
+      const chiave=_persCoppia(gr);
+      if(diversi.includes(chiave))return; // «Va bene così, sono due persone» gia' detto per queste schede
+      const w=document.createElement('div');w.className='warn on pers-doppione';w.style.cssText='margin-bottom:10px;display:flex;flex-direction:column;gap:10px;align-items:flex-start';
+      const tx=document.createElement('div');
+      // v28.2.2 (controllo separato): due persone vere possono avere lo stesso nome. Non si dice «vanno unite».
+      tx.textContent='⚠️ Due schede con lo stesso nome: '+gr.map(o=>'«'+_opNome(o)+'» ('+(o.ruolo||'senza ruolo')+')').join(' e ')
+        +'. Se è la stessa persona, non cancellare niente: '
+        +(_ruoloApp()==='titolare'?'le unisce il Direttore con ore e spese.':'avvisa Umberto, le unisce lui con ore e spese.')
+        +' Se sono due persone diverse, va bene così.';
+      const b=document.createElement('button');b.type='button';b.className='btn btn-s pers-diversi';b.style.cssText='min-height:48px;width:auto;padding:8px 14px';
+      b.textContent='✔ Va bene così, sono due persone';
+      b.addEventListener('click',()=>{_persDiversiSalva(chiave);w.remove();});
+      w.appendChild(tx);w.appendChild(b);el.appendChild(w);
     });
   }
 }
@@ -13736,6 +13754,12 @@ async function selezionaCantierePerGiornata(id){
 // PUNTO 28 — PAGATO DA: popola select al caricamento form spese
 // ════════════════════════════════════════════════════════════════
 
+// v28.2.2 (controllo separato): due persone con lo stesso nome si distinguono con il ruolo fra parentesi (solo allora).
+function _opEtichette(lista){
+  const n={};(lista||[]).forEach(o=>{const k=_opNome(o).toLowerCase();n[k]=(n[k]||0)+1;});
+  const et={};(lista||[]).forEach(o=>{et[o.id]=_opNome(o)+(n[_opNome(o).toLowerCase()]>1?' ('+(o.ruolo||'senza ruolo')+')':'');});
+  return et;
+}
 function populatePagatoDa(){
   const sel = document.getElementById('sp-pagato-da');
   if(!sel) return;
@@ -13746,17 +13770,23 @@ function populatePagatoDa(){
   const mio = _mioOp();
   if(mio && _v13Lavora(mio)) sel.add(new Option(_opNome(mio)+' (io)', mio.id));
   else sel.add(new Option((PROF?.nome || USER?.email || 'Io')+' (io)', USER?.id || ''));
+  const et=_opEtichette(OPERAI||[]);
   (OPERAI||[]).forEach(op => {
-    if(op.id && (!mio || op.id !== mio.id)) sel.add(new Option(_opNome(op), op.id));
+    if(op.id && (!mio || op.id !== mio.id)) sel.add(new Option(et[op.id]||_opNome(op), op.id));
   });
-  if(_spPagDaVoluto)_spPagDaImposta(_spPagDaVoluto);
+  if(_spPagDaVoluto||_spPagDaVuoto)_spPagDaImposta(_spPagDaVoluto);
 }
 // 17.12: «Pagato da» di una spesa gia' salvata. Prima la modifica lo rimetteva su «io» senza dirlo.
 // Le spese vecchie hanno l'id dell'account: si mostra la scheda di Anagrafiche di quell'account.
 let _spPagDaVoluto=null;
+let _spPagDaVuoto=false; // v28.2.2: spesa salvata senza «Pagato da»: resta «— non indicato —», non diventa «io» da sola
 function _spPagDaImposta(v){
-  _spPagDaVoluto=v;
-  const sel=document.getElementById('sp-pagato-da');if(!sel||!v)return;
+  _spPagDaVoluto=v||null;_spPagDaVuoto=!v;
+  const sel=document.getElementById('sp-pagato-da');if(!sel)return;
+  if(!v){
+    if(![...sel.options].some(o=>o.value===''))sel.add(new Option('— non indicato —',''),0);
+    sel.value='';return;
+  }
   const op=(OPERAI_TUTTI||[]).find(o=>o.id===v)||(OPERAI_TUTTI||[]).find(o=>o.user_id===v);
   const val=op?op.id:v;
   if(![...sel.options].some(o=>o.value===val))sel.add(new Option(op?_opNome(op):(_nomeDiUtente(v)||'persona non più nell\'elenco'),val));
