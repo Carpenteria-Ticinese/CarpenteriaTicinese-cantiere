@@ -6,20 +6,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#e8710a">
-<link rel="manifest" href="manifest.json?v=28.21">
-<link rel="apple-touch-icon" href="icone/icona-180.png?v=28.21">
-<link rel="icon" type="image/png" sizes="32x32" href="icone/icona-32.png?v=28.21">
+<link rel="manifest" href="manifest.json?v=28.22">
+<link rel="apple-touch-icon" href="icone/icona-180.png?v=28.22">
+<link rel="icon" type="image/png" sizes="32x32" href="icone/icona-32.png?v=28.22">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cantieri">
 <title>Cantieri · Carpenteria Ticinese</title>
 <!-- Leaflet — mappa cantieri (P26) -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="lib/supabase-js-2.118.0.js?v=28.21"></script>
-<script src="lib/xlsx-0.18.5.full.min.js?v=28.21"></script>
-<script src="lib/qrcode-1.0.0.min.js?v=28.21"></script>
-<script src="lib/chart-4.4.0.umd.min.js?v=28.21"></script>
-<script src="lib/spartizione-formule.js?v=28.21"></script>
-<script src="lib/spartizione-scheda.js?v=28.21"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="lib/supabase-js-2.118.0.js?v=28.22"></script>
+<script src="lib/xlsx-0.18.5.full.min.js?v=28.22"></script>
+<script src="lib/qrcode-1.0.0.min.js?v=28.22"></script>
+<script src="lib/chart-4.4.0.umd.min.js?v=28.22"></script>
+<script src="lib/spartizione-formule.js?v=28.22"></script>
+<script src="lib/spartizione-scheda.js?v=28.22"></script>
 <!-- P3: le librerie in lib/ sono copie esatte (stessa versione) di quelle che prima arrivavano da internet. Leaflet resta da internet (carica 5 immagini). -->
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bricolage+Grotesque:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1301,10 +1301,10 @@ table.spz-tab tbody tr{cursor:pointer}
       <button class="btn-icon btn-sm" onclick="apriAnagrafiche('nuova-persona')" title="Le persone nuove si scrivono in Anagrafiche">🗂️ Nuova persona</button>
     </div>
     <!-- Filtri -->
-    <input type="text" class="fi" id="pers-ricerca" placeholder="🔍 Cerca per nome o cognome..." oninput="renderPersonale()" style="margin-bottom:10px">
+    <input type="text" class="fi" id="pers-ricerca" placeholder="🔍 Cerca per nome o cognome..." autocomplete="off" oninput="renderPersonale()" style="margin-bottom:10px">
     <button type="button" class="btn btn-s" id="pers-btn-archivio" onclick="_v18PersCambiaArchivio()" aria-expanded="false" style="width:100%;min-height:48px;margin-bottom:8px">🗄️ Mostra archivio</button>
     <div style="margin-bottom:8px">
-      <select class="fs" id="pers-filtro-ruolo" onchange="renderPersonale()">
+      <select class="fs" id="pers-filtro-ruolo" autocomplete="off" onchange="renderPersonale()">
         <option value="">Tutti i ruoli</option>
         <option value="Carpentiere">Carpentiere</option>
         <option value="Aiuto carpentiere">Aiuto carpentiere</option>
@@ -1318,7 +1318,7 @@ table.spz-tab tbody tr{cursor:pointer}
       <label style="font-size:14px;color:var(--t2);display:flex;align-items:center;gap:6px;cursor:pointer">
         <input type="checkbox" id="pers-raggruppa" onchange="renderPersonale()"> Raggruppa per categoria
       </label>
-      <select class="fs" id="pers-filtro-agenzia" onchange="renderPersonale()" style="font-size:14px;padding:4px 8px;flex:0 0 auto">
+      <select class="fs" id="pers-filtro-agenzia" autocomplete="off" onchange="renderPersonale()" style="font-size:14px;padding:4px 8px;flex:0 0 auto">
         <option value="">Diretti + Agenzia</option>
         <option value="diretti">Solo diretti</option>
         <option value="agenzia">Solo agenzia</option>
@@ -2210,7 +2210,7 @@ table.spz-tab tbody tr{cursor:pointer}
 
 <script>
 // Versione visibile (login e barra in alto): aumentarla a ogni passaggio
-const APP_VERSIONE='28.2.1'; // a schermo 28.2.1; nel numero (versione.json, data-versione, ?v=) 28.21: aggiorna.js vuole un numero
+const APP_VERSIONE='28.2.2'; // a schermo 28.2.2; nel numero (versione.json, data-versione, ?v=) 28.22: aggiorna.js vuole un numero
 try{
   document.getElementById('login-versione').textContent='versione '+APP_VERSIONE;
   document.getElementById('top-versione').textContent='v'+APP_VERSIONE;
@@ -4215,7 +4215,7 @@ async function afterLogin(){
     if(!(await _p4ControllaAccessoAttivo()))return;
     await _p4CaricaVisibilita();
     verificaColonneGiornate(); // node check — logga SQL in console se colonne mancanti
-    const nome=(PROF?.nome||USER.email).split('@')[0];
+    const nome=_nomeMio().split('@')[0]; // 17.12: il nome della scheda di Anagrafiche
     const ruolo=_ruoloApp(); // P1-B: ruolo sconosciuto = operaio
     _v2822TogliPrezzi(); // 28.2.1: operaio e caposquadra non vedono e non scrivono prezzi
     document.getElementById('ubadge').textContent=nome;
@@ -4595,6 +4595,12 @@ function _v18TestoPeriodi(periodi){
 function _v13Esterno(o){return !!o&&o.rapporto==='esterno';}
 // Persona che si può scegliere per ore, giornate, regia, spese, piano, assenze: attiva e non Esterna.
 function _v13Lavora(o,giorno){return _opAttivo(o,giorno)&&!_v13Esterno(o);}
+// 17.12 (difetto B, Umberto: «una persona = un nome»): il nome di una persona viene SEMPRE dalla sua scheda di
+// Anagrafiche (tabella operai). Il nome dell'account (profili.nome) serve solo se la persona non ha la scheda.
+function _opNome(o){return o?(((o.nome||'')+' '+(o.cognome||'')).trim()||o.email||''):'';}
+function _mioOp(){return (USER&&USER.id&&(OPERAI_TUTTI||[]).find(o=>o.user_id===USER.id))||null;}
+function _nomeMio(){const o=_mioOp();return o?_opNome(o):(PROF?.nome||USER?.email||'');}
+function _nomeDiUtente(uid){if(!uid)return '';if(USER&&uid===USER.id)return _nomeMio();const o=(OPERAI_TUTTI||[]).find(x=>x.user_id===uid);return o?_opNome(o):'';}
 function _v13OpDi(id){return id?((OPERAI_TUTTI||[]).find(o=>o.id===id)||null):null;}
 // Una riga (giornata, assenza, voce...) e' di un Esterno? Prima il rapporto letto con la riga, poi la scheda in memoria.
 function _v13RigaEsterna(r,opDi){
@@ -5855,7 +5861,7 @@ async function salvaModificaGiornata(){
       for(const file of mgFotoFiles){
         const ext=file.name.split('.').pop().toLowerCase();
         const path=`${cn}/${g.data}/${Date.now()}_${Math.random().toString(36).slice(2,6)}.${ext}`;
-        const _motivo=await _v17SalvaFoto(path,file,{cantiere_id:g.cantiere_id,giornata_id:modificaGid,data:g.data,storage_path:path,nome_file:file.name,operaio_id:USER.id,caricato_da:PROF?.nome||USER.email,tipo_foto:_tipoFoto,created_by:USER.id});
+        const _motivo=await _v17SalvaFoto(path,file,{cantiere_id:g.cantiere_id,giornata_id:modificaGid,data:g.data,storage_path:path,nome_file:file.name,operaio_id:USER.id,caricato_da:_nomeMio(),tipo_foto:_tipoFoto,created_by:USER.id});
         if(_motivo){_v17MgFotoKo++;_v17MgFotoMotivo=_motivo;console.warn('Errore upload foto:',_motivo);} // v17: si dice a schermo (prima solo in console)
         else if(_tipoFoto==='danno')_v17MgDannoOk++;
       }
@@ -6932,7 +6938,7 @@ async function salvaOperaio(){
     for(const file of fFiles){
       const cn=GIO.cantId||curCant.id; // P2 punto 6: id del cantiere nel percorso (i vecchi restano dove sono)
       const path=`${cn}/${GIO.data}/${Date.now()}_${file.name}`;
-      const _motivo=await _v17SalvaFoto(path,file,{cantiere_id:GIO.cantId,giornata_id:newG.id,data:GIO.data,storage_path:path,nome_file:file.name,operaio_id:USER.id,caricato_da:PROF?.nome||USER.email,tipo_foto:_tipoFoto,created_by:USER.id});
+      const _motivo=await _v17SalvaFoto(path,file,{cantiere_id:GIO.cantId,giornata_id:newG.id,data:GIO.data,storage_path:path,nome_file:file.name,operaio_id:USER.id,caricato_da:_nomeMio(),tipo_foto:_tipoFoto,created_by:USER.id});
       if(_motivo){_v17FotoKo++;_v17FotoMotivo=_motivo;}
       else if(_tipoFoto==='danno')_v17DannoOk++;
     }
@@ -7214,7 +7220,7 @@ async function _p2AvvisaCapisquadra(n,cantNome,cantId){
       if(r.error)throw r.error;dest=r.data||[];
     }
     if(!dest.length)return;
-    const chi=PROF?.nome||USER.email;
+    const chi=_nomeMio();
     const testo=chi+' ha aggiunto '+(n===1?'una voce libera':n+' voci libere')+(cantNome?' nel cantiere '+cantNome:'')+'. Controlla in Conferma ore.';
     // tipo 'piano': valore gia' usato dalle notifiche dell'app
     const{error:ie}=await sb.from('notifiche').insert(dest.map(p=>({user_id:p.id,mittente_id:USER.id,titolo:'Voce nuova da confermare',testo,letta:false,tipo:'piano'})));
@@ -8706,7 +8712,7 @@ function navTo(dest){
     if(_mappaLeaflet) setTimeout(()=>_mappaLeaflet.invalidateSize(),50);
     renderMappa();
   }
-  else if(dest==='personale'){pushNav('personale');showScr('personale');document.getElementById('top-title').textContent=t('top_personale');setBread([{label:'Cantieri',onclick:"navTo('home')"},{label:'Personale'}]);loadOperai().then(()=>renderPersonale());return;}
+  else if(dest==='personale'){pushNav('personale');showScr('personale');_persAzzeraFiltri();document.getElementById('top-title').textContent=t('top_personale');setBread([{label:'Cantieri',onclick:"navTo('home')"},{label:'Personale'}]);loadOperai().then(()=>renderPersonale());return;}
   else if(dest==='pagamenti'){pushNav('pagamenti');showScr('pagamenti');document.getElementById('top-title').textContent=t('top_pagamenti');setBread([{label:'Cantieri',onclick:"navTo('home')"},{label:'Incassi'}]);renderPagamenti();return;}
   else if(dest==='impostazioni'){navToImpostazioni();return;}
   else if(dest==='permessi'){pushNav('permessi');showScr('permessi');document.getElementById('top-title').textContent=t('top_permessi');setBread([{label:'Cantieri',onclick:"navTo('home')"},{label:'Admin',onclick:"navTo('admin')"},{label:'Permessi'}]);renderPermessi();return;}
@@ -9513,7 +9519,8 @@ function _p3BloccoPrecontabilita(s){
 }
 async function _p3NomeUtente(uid){
   if(!uid)return '—';
-  if(uid===USER?.id)return PROF?.nome||USER.email;
+  if(uid===USER?.id)return _nomeMio();
+  {const n=_nomeDiUtente(uid);if(n)return n;} // 17.12: prima la scheda di Anagrafiche
   const{data,error}=await _v17Profili().select('nome').eq('id',uid).maybeSingle(); // v17
   if(error)return '—';
   return data?.nome||'utente sconosciuto';
@@ -9712,6 +9719,7 @@ async function visualizzaRegia(id){
 }
 
 function openModalSpesa(id){
+  _spPagDaVoluto=null; // 17.12: in modifica «Pagato da» resta quello salvato
   editSpId=id;spFotoFile=null;_p3FotoEsistente=false;_selTogliTenuti(document.getElementById('sp-cant-sel'));_selTogliTenuti(document.getElementById('sp-op-sel')); // P2 + v16
  
   document.getElementById('sp-foto-prv').innerHTML='';
@@ -9736,6 +9744,7 @@ function openModalSpesa(id){
       document.getElementById('mod-spesa-t').textContent=t('modal_modifica_spesa');
       _p3ImpostaDestinazione(s); // P3: anche cantieri non piu' nella scelta restano com'erano
       document.getElementById('sp-documento').value=s.documento||'';p3DocumentoCambiato();
+      _spPagDaImposta(s.pagato_da||null);
       _p3FotoEsistente=!!s.foto_path;_v16SelTieniPersona(document.getElementById('sp-op-sel'),s.operaio_id);if(!s.operaio_id)document.getElementById('sp-op-sel').value='';
       document.getElementById('sp-data').value=s.data||'';document.getElementById('sp-tipo-doc').value=s.tipo_doc||'Scontrino';
       document.getElementById('sp-tipo-spesa').value=s.tipo_spesa||'Materiale';document.getElementById('sp-desc').value=s.descrizione||'';
@@ -10557,7 +10566,7 @@ function apriSchermoPiano(){
     +'<table><thead><tr><th>Operaio</th><th>Cantiere</th><th>Mezzo</th><th>Ruolo</th><th>Squadra</th><th>Note</th></tr></thead>'
     +'<tbody id="tbody"></tbody></table>'
     +'<div class="refresh" id="refresh-info">Aggiornamento automatico ogni 60 sec</div>'
-    +'<script>var _lib=document.createElement("script");_lib.src="'+new URL('lib/supabase-js-2.118.0.js?v=28.21',location.href).href+'";_lib.onload=function(){' // v28.2.1: libreria del repository, caricata dopo la pagina
+    +'<script>var _lib=document.createElement("script");_lib.src="'+new URL('lib/supabase-js-2.118.0.js?v=28.22',location.href).href+'";_lib.onload=function(){' // v28.2.1: libreria del repository, caricata dopo la pagina
     +'const sb2=supabase.createClient("'+SB_URL_P+'","'+SB_KEY_P+'");'
     +'const DATA="'+data+'";'
     +'const d=new Date(DATA+"T12:00");'
@@ -11504,7 +11513,7 @@ async function renderPersonale(){
       ef.innerHTML='<div class="empty-i">👷</div><p>Nessun collaboratore trovato.'+(_v18Div.archivio.length?' In archivio: '+_v18Div.archivio.length+'.':'')+'</p>';
       const efBtn=document.createElement('button');efBtn.className='btn btn-g';efBtn.style.marginTop='12px';efBtn.textContent='🗂️ Nuova persona in Anagrafiche';
       efBtn.addEventListener('click',function(){apriAnagrafiche('nuova-persona');});
-      ef.appendChild(efBtn);el.innerHTML='';el.appendChild(ef);
+      ef.appendChild(efBtn);el.innerHTML='';_persAvvisi(el,oggi,0,!!(ricerca||filtroRuolo||filtroAgenzia));el.appendChild(ef);
       return;
     }
     // profili non ha colonna email → usiamo USER.email per riconoscere solo l'account corrente
@@ -11518,6 +11527,7 @@ async function renderPersonale(){
     const _v13Ditta=await _v13CaricaDitte(_v18Div.attivi.concat(_v18PersArchivio?_v18Div.archivio:[])); // v13: nome della ditta degli Esterni (se leggibile)
     el.innerHTML='';
     if(V13_SENZA_RAPPORTO){const w=document.createElement('div');w.className='warn on';w.style.marginBottom='10px';w.textContent='⚠️ '+V13_MSG_RAPPORTO+' Per ora tutti sono contati come Dipendenti.';el.appendChild(w);}
+    _persAvvisi(el,oggi,lista.length,!!(ricerca||filtroRuolo||filtroAgenzia));
     const ruoloIcon={Carpentiere:'🪚',Caposquadra:'⭐',Lattoniere:'🔧',Apprendista:'🎓','Aiuto carpentiere':'🪛','Operaio generico':'👷'};
     const raggruppa=document.getElementById('pers-raggruppa')?.checked;
     function _buildOperaioDiv(o){
@@ -11610,6 +11620,40 @@ async function renderPersonale(){
   }catch(e){el.innerHTML='<div class="empty" style="color:var(--red)">Errore: '+e.message+'</div>';}
 }
 
+// 17.12 (difetto B): Personale dice sempre quante persone mostra. Un filtro rimasto acceso (ricerca, ruolo, agenzia)
+// non deve far sparire qualcuno in silenzio. E la stessa persona scritta due volte (nome e cognome girati) si segnala.
+function _persChiave(o){return String(((o.nome||'')+' '+(o.cognome||''))).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\s+/).filter(Boolean).sort().join(' ');}
+function _persDoppioni(lista){
+  const g={};(lista||[]).forEach(o=>{const k=_persChiave(o);if(!k)return;(g[k]=g[k]||[]).push(o);});
+  return Object.values(g).filter(x=>x.length>1);
+}
+// v28.2.3: entrando in Personale si parte sempre da "tutti": una ricerca rimasta scritta
+// (o rimessa dal browser) nascondeva i colleghi e sembrava che mancassero.
+function _persAzzeraFiltri(){
+  ['pers-ricerca','pers-filtro-ruolo','pers-filtro-agenzia'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+}
+function _persTogliFiltri(){
+  _persAzzeraFiltri();
+  renderPersonale();
+}
+function _persAvvisi(el,oggi,mostrate,filtro){
+  const attivi=_v18DividiArchivio(OPERAI_TUTTI||[],oggi).attivi;
+  if(filtro&&mostrate<attivi.length){
+    const w=document.createElement('div');w.className='pers-filtro';
+    w.style.cssText='background:rgba(200,168,75,.12);border:2px solid var(--gold);border-radius:var(--rsm);padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+    const tx=document.createElement('div');tx.style.cssText='font-size:15px;font-weight:700';tx.textContent='🔎 Filtro acceso: mostro '+mostrate+' di '+attivi.length+' persone';
+    const b=document.createElement('button');b.type='button';b.className='btn btn-s';b.style.cssText='min-height:48px;width:auto;padding:8px 14px';b.textContent='✖ Mostra tutti';
+    b.addEventListener('click',_persTogliFiltri);
+    w.appendChild(tx);w.appendChild(b);el.appendChild(w);
+  }
+  if(_v17VedeSchede()){
+    _persDoppioni(attivi).forEach(gr=>{
+      const w=document.createElement('div');w.className='warn on pers-doppione';w.style.marginBottom='10px';
+      w.textContent='⚠️ Forse la stessa persona due volte: '+gr.map(o=>'«'+_opNome(o)+'»').join(' e ')+'. Le schede vanno unite in una sola, con ore e spese: chiedilo al Direttore.';
+      el.appendChild(w);
+    });
+  }
+}
 // P1c: scheda collaboratore in sola lettura (da Personale, toccando la riga)
 let _schedaOpTok=0;
 async function apriSchedaOp(id){
@@ -12278,7 +12322,7 @@ async function renderMioGiorno(){
 
     el.innerHTML='';
     // ── saluto ──
-    const nomeOp=PROF?.nome||USER.email.split('@')[0];
+    const nomeOp=_nomeMio().split('@')[0];
     const header=document.createElement('div');
     header.style.cssText='text-align:center;padding:16px 0 10px';
     header.innerHTML='<div style="font-size:22px;font-weight:900;color:var(--gold)">👋 '+escHtml(t('mg_ciao'))+', '+escHtml(nomeOp)+'!</div>';
@@ -13696,15 +13740,27 @@ function populatePagatoDa(){
   const sel = document.getElementById('sp-pagato-da');
   if(!sel) return;
   sel.innerHTML = '';
-  // Opzione default: utente corrente
-  const meNome = PROF?.nome || USER?.email || 'Io';
-  sel.add(new Option(`${meNome} (io)`, USER?.id || ''));
-  // Tutti gli operai attivi
+  // 17.12 (difetto B): una persona = una riga, con il nome della sua scheda di Anagrafiche.
+  // Prima: il nome dell'account «(io)» + TUTTE le schede, anche la propria (la stessa persona due volte, con due nomi).
+  // Valore = id della scheda (operai.id). Senza scheda propria: si resta all'account, come prima.
+  const mio = _mioOp();
+  if(mio && _v13Lavora(mio)) sel.add(new Option(_opNome(mio)+' (io)', mio.id));
+  else sel.add(new Option((PROF?.nome || USER?.email || 'Io')+' (io)', USER?.id || ''));
   (OPERAI||[]).forEach(op => {
-    if(op.id && op.id !== USER?.id){
-      sel.add(new Option((op.nome||'')+(op.cognome?' '+op.cognome:''), op.id));
-    }
+    if(op.id && (!mio || op.id !== mio.id)) sel.add(new Option(_opNome(op), op.id));
   });
+  if(_spPagDaVoluto)_spPagDaImposta(_spPagDaVoluto);
+}
+// 17.12: «Pagato da» di una spesa gia' salvata. Prima la modifica lo rimetteva su «io» senza dirlo.
+// Le spese vecchie hanno l'id dell'account: si mostra la scheda di Anagrafiche di quell'account.
+let _spPagDaVoluto=null;
+function _spPagDaImposta(v){
+  _spPagDaVoluto=v;
+  const sel=document.getElementById('sp-pagato-da');if(!sel||!v)return;
+  const op=(OPERAI_TUTTI||[]).find(o=>o.id===v)||(OPERAI_TUTTI||[]).find(o=>o.user_id===v);
+  const val=op?op.id:v;
+  if(![...sel.options].some(o=>o.value===val))sel.add(new Option(op?_opNome(op):(_nomeDiUtente(v)||'persona non più nell\'elenco'),val));
+  sel.value=val;
 }
 
 // P28: populatePagatoDa è già chiamata da populateSpeseSel() → openModalSpesa()
@@ -13911,6 +13967,6 @@ async function renderEccezioniOre(){
   window.addEventListener('resize',_v26Misura);
 })();
 </script>
-<script src="aggiorna.js?v=28.21" data-versione="28.21"></script>
+<script src="aggiorna.js?v=28.22" data-versione="28.22"></script>
 </body>
 </html>
